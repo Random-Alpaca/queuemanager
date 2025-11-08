@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666666;
+            font-size: 16px;
+        }
+
+        .add-section {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .btn-add {
+            padding: 12px 25px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .btn-add:hover {
+            background-color: #45a049;
+        }
+
+        .btn-add:active {
+            transform: scale(0.98);
+        }
+
+        .btn-add:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .sections-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .section.queue-section {
+            border-top: 4px solid #4CAF50;
+        }
+
+        .section.archive-section {
+            border-top: 4px solid #FF9800;
+        }
+
+        h2 {
+            color: #333333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .queue-list {
+            list-style: none;
+        }
+
+        .queue-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+            transition: all 0.3s;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .queue-item:nth-child(even) {
+            background-color: #f0f0f0;
+        }
+
+        .queue-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .archive-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #fff8f0;
+            border-radius: 8px;
+            border-left: 4px solid #FF9800;
+            transition: all 0.3s;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .archive-item:nth-child(even) {
+            background-color: #fff5e6;
+        }
+
+        .archive-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .position {
+            font-weight: bold;
+            font-size: 20px;
+            color: #4CAF50;
+            min-width: 40px;
+        }
+
+        .username {
+            flex: 1;
+            font-size: 18px;
+            color: #333333;
+            min-width: 120px;
+        }
+
+        .wait-time {
+            background-color: #e3f2fd;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1976D2;
+            min-width: 110px;
+            text-align: center;
+        }
+
+        .wait-time.first {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-check-off {
+            padding: 8px 16px;
+            background-color: #FF9800;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn-check-off:hover {
+            background-color: #f57c00;
+        }
+
+        .btn-check-off:active {
+            transform: scale(0.95);
+        }
+
+        .btn-archive {
+            padding: 8px 16px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn-archive:hover {
+            background-color: #1976D2;
+        }
+
+        .btn-archive:active {
+            transform: scale(0.95);
+        }
+
+        .btn-return {
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn-return:hover {
+            background-color: #45a049;
+        }
+
+        .btn-return:active {
+            transform: scale(0.95);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999999;
+            font-size: 16px;
+        }
+
+        .validation-message {
+            color: #f44336;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .validation-message.show {
+            display: block;
+        }
+
+        @media (max-width: 900px) {
+            .sections-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .input-group {
+                flex-direction: column;
+            }
+
+            input[type="text"] {
+                width: 100%;
+            }
+
+            .btn-add {
+                width: 100%;
+            }
+
+            .queue-item,
+            .archive-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .wait-time {
+                width: 100%;
+            }
+
+            .button-group {
+                width: 100%;
+            }
+
+            .btn-check-off,
+            .btn-archive,
+            .btn-return {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Queue Manager</h1>
+            <p class="subtitle">Shared queue management with real-time updates. Spots are held while on break (except Position 1).</p>
+        </header>
+
+        <div class="add-section">
+            <div class="input-group">
+                <input type="text" id="usernameInput" placeholder="Enter username">
+                <button class="btn-add" id="addBtn" onclick="addUsername()">Add to Queue</button>
+            </div>
+            <p class="validation-message" id="validationMessage"></p>
+        </div>
+
+        <div class="sections-wrapper">
+            <div class="section queue-section">
+                <h2>Current Queue</h2>
+                <ul class="queue-list" id="queueList"></ul>
+            </div>
+
+            <div class="section archive-section">
+                <h2>On Break (Archive)</h2>
+                <ul class="queue-list" id="archiveList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WAIT_TIME_PER_CHECKOFF = 2; // 2 minutes
+        const API_BASE = '/api'; // Relative path for flexibility
+        let isLoading = false;
+
+        // Render on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadQueue();
+
+            // Refresh queue every 2 seconds for real-time updates
+            setInterval(loadQueue, 2000);
+
+            // Allow Enter key to add username
+            document.getElementById('usernameInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addUsername();
+                }
+            });
+        });
+
+        function calculateWaitTime(position) {
+            return position * WAIT_TIME_PER_CHECKOFF;
+        }
+
+        function formatWaitTime(minutes) {
+            if (minutes === 0) {
+                return 'Now';
+            }
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+
+            if (hours > 0) {
+                return `${hours}h ${mins}m`;
+            }
+            return `${mins}m wait`;
+        }
+
+        async function loadQueue() {
+            try {
+                const response = await fetch(`${API_BASE}/queue`);
+                if (!response.ok) throw new Error('Failed to load queue');
+
+                const data = await response.json();
+                renderQueue(data.queue);
+                renderArchive(data.queue, data.archive);
+            } catch (error) {
+                console.error('Error loading queue:', error);
+            }
+        }
+
+        function renderQueue(queue) {
+            const queueList = document.getElementById('queueList');
+
+            if (!queue || queue.length === 0) {
+                queueList.innerHTML = '<div class="empty-state">No usernames in queue. Add one to get started!</div>';
+                return;
+            }
+
+            queueList.innerHTML = '';
+            queue.forEach((username, index) => {
+                const waitTime = calculateWaitTime(index);
+                const waitTimeText = formatWaitTime(waitTime);
+                const isFirst = index === 0;
+
+                const li = document.createElement('li');
+                li.className = 'queue-item';
+                li.innerHTML = `
+                    <span class="position">${index + 1}.</span>
+                    <span class="username">${escapeHtml(username)}</span>
+                    <span class="wait-time ${isFirst ? 'first' : ''}">${waitTimeText}</span>
+                    <div class="button-group">
+                        <button class="btn-check-off" onclick="checkOff(${index})">Check Off</button>
+                        <button class="btn-archive" onclick="moveToArchive(${index})">Take Break</button>
+                    </div>
+                `;
+                queueList.appendChild(li);
+            });
+        }
+
+        function renderArchive(queue, archive) {
+            const archiveList = document.getElementById('archiveList');
+            const archiveNames = Object.keys(archive || {});
+
+            if (archiveNames.length === 0) {
+                archiveList.innerHTML = '<div class="empty-state">No one on break right now</div>';
+                return;
+            }
+
+            archiveList.innerHTML = '';
+            archiveNames.forEach((username) => {
+                const currentQueuePosition = queue.indexOf(username);
+
+                let badge = '';
+                if (currentQueuePosition !== -1 && currentQueuePosition === 0) {
+                    badge = '<span class="badge">⚠️ Reached Position 1</span>';
+                } else if (currentQueuePosition !== -1) {
+                    badge = `<span class="badge">Position ${currentQueuePosition + 1}</span>`;
+                }
+
+                const li = document.createElement('li');
+                li.className = 'archive-item';
+                li.innerHTML = `
+                    <span class="username">${escapeHtml(username)}</span>
+                    ${badge}
+                    <div class="button-group">
+                        <button class="btn-return" onclick="returnFromArchive('${escapeHtmlForAttr(username)}')">Return to Queue</button>
+                    </div>
+                `;
+                archiveList.appendChild(li);
+            });
+        }
+
+        async function addUsername() {
+            const input = document.getElementById('usernameInput');
+            const validationMessage = document.getElementById('validationMessage');
+            const username = input.value.trim();
+
+            if (username === '') {
+                validationMessage.textContent = 'Please enter a username';
+                validationMessage.classList.add('show');
+                input.focus();
+                return;
+            }
+
+            validationMessage.classList.remove('show');
+            setLoading(true);
+
+            try {
+                const response = await fetch(`${API_BASE}/queue/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    validationMessage.textContent = error.error || 'Failed to add username';
+                    validationMessage.classList.add('show');
+                    return;
+                }
+
+                input.value = '';
+                validationMessage.classList.remove('show');
+                await loadQueue();
+            } catch (error) {
+                console.error('Error adding username:', error);
+                validationMessage.textContent = 'Error adding username';
+                validationMessage.classList.add('show');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function checkOff(index) {
+            setLoading(true);
+            try {
+                const response = await fetch(`${API_BASE}/queue/checkoff`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ index })
+                });
+
+                if (response.ok) {
+                    await loadQueue();
+                }
+            } catch (error) {
+                console.error('Error checking off:', error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function moveToArchive(index) {
+            setLoading(true);
+            try {
+                const response = await fetch(`${API_BASE}/queue/archive`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ index })
+                });
+
+                if (response.ok) {
+                    await loadQueue();
+                }
+            } catch (error) {
+                console.error('Error archiving:', error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function returnFromArchive(username) {
+            setLoading(true);
+            try {
+                const response = await fetch(`${API_BASE}/queue/return`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                });
+
+                if (response.ok) {
+                    await loadQueue();
+                }
+            } catch (error) {
+                console.error('Error returning from archive:', error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function setLoading(loading) {
+            isLoading = loading;
+            const btn = document.getElementById('addBtn');
+            btn.disabled = loading;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function escapeHtmlForAttr(text) {
+            return text.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
